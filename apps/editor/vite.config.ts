@@ -27,6 +27,13 @@ const config = defineConfig({
         // flag to disable. Components that break the rules of React are skipped silently.
         viteReact({ compiler: true }),
     ],
+    resolve: {
+        alias: {
+            // Pulled in by jsx-email. Nitro's "unwasm" condition selects shiki's raw .wasm file, whose
+            // "env" import Vite can't resolve; use the inlined build that shiki ships as its default.
+            "shiki/wasm": "@shikijs/engine-oniguruma/wasm-inlined",
+        },
+    },
     ssr: {
         // The theme is source-only, and keycloak-account-ui ships extensionless ESM
         // imports that Node can't resolve; bundle both instead of externalizing.
