@@ -11,8 +11,6 @@ assignees: []
 <!-- Which part of the monorepo? -->
 
 - [ ] `packages/shadcn-theme` (Keycloak login theme)
-- [ ] `apps/editor` (visual editor)
-- [ ] `packages/spartan-theme`
 - [ ] Build / tooling / CI
 - [ ] Other
 

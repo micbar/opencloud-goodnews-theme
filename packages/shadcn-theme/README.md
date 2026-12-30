@@ -179,7 +179,7 @@ pnpm install
 
 ### Development Commands
 
-The theme lives in `packages/shadcn-theme/` of a pnpm monorepo, next to the visual editor (`apps/editor/`). Run these from the repository root:
+The theme lives in `packages/shadcn-theme/` of a pnpm workspace. Run these from the repository root:
 
 ```bash
 # Start development server with hot reload

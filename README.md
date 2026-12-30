@@ -6,7 +6,7 @@ OpenCloud is reachable. All other sign-in pages, the account console and the ema
 look, without the news.
 
 This is a fork of [keycloakify-editor](https://github.com/Oussemasahbeni/keycloakify-editor)
-by Oussema Sahbeni. For the repository layout, development commands, Storybook and the visual editor, see the
+by Oussema Sahbeni. For the repository layout, development commands and Storybook, see the
 [upstream README](https://github.com/Oussemasahbeni/keycloakify-editor/blob/main/README.md).
 
 ## Build
@@ -22,7 +22,8 @@ pnpm theme:build-keycloak-theme
 
 The result is `packages/shadcn-theme/dist_keycloak/opencloud-goodnews.jar`. It needs Keycloak 26 or newer.
 
-Don't re-export the theme through the visual editor: that would bring back the stock look.
+This fork contains only the Keycloak theme. The visual editor lives upstream, and exporting the theme through it
+would bring back the stock look.
 
 ## Install (opencloud-compose)
 

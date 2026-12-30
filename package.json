@@ -10,10 +10,6 @@
     "theme:prepare": "pnpm -F @keycloakify-editor/shadcn-theme prepare:publish",
     "theme:lint": "pnpm -F @keycloakify-editor/shadcn-theme lint",
     "theme:emails-preview": "pnpm -F @keycloakify-editor/shadcn-theme emails:preview",
-    "editor:dev": "pnpm -F @keycloakify-editor/app dev",
-    "editor:build": "pnpm -F @keycloakify-editor/app build",
-    "editor:lint": "pnpm -F @keycloakify-editor/app lint",
-    "editor:test": "pnpm -F @keycloakify-editor/app test",
     "fmt": "pnpm -r fmt",
     "fmt:check": "pnpm -r fmt:check",
     "doctor": "npx react-doctor@latest --verbose"
