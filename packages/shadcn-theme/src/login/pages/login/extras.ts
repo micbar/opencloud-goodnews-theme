@@ -8,6 +8,9 @@ export type NewsItem = {
     date: Date | undefined;
     image?: NewsImage;
 };
+/** One language edition of the news. */
+export type NewsEdition = { lang: "de" | "en"; feedUrl: string; imagesUrl: string; siteUrl: string };
+export type News = { edition: NewsEdition; items: NewsItem[] };
 export type Notice = { level: "info" | "warning" | "error"; text: string; link?: string };
 export type ServiceStatus = "up" | "maintenance" | "down";
 
@@ -15,7 +18,6 @@ const TIMEOUT_MS = 8000;
 /** Pictures are optional, so they may only hold up the headlines briefly. */
 const IMAGES_TIMEOUT_MS = 2500;
 const MAX_ITEMS = 10;
-const UPLOADS_PATH = "/wp-content/uploads/";
 
 async function get(url: string, signal: AbortSignal, timeoutMs = TIMEOUT_MS) {
     return fetch(url, {
@@ -77,11 +79,13 @@ export function parseImages(raw: unknown, siteUrl: string, imagesUrl: string): M
     const images = new Map<string, NewsImage>();
     if (!Array.isArray(raw)) return images;
     const base = new URL("news-images/", new URL(imagesUrl, window.location.href)).href;
+    // Relative to the site: the English edition keeps its pictures under /en/wp-content/uploads/.
+    const uploadsPath = new URL("wp-content/uploads/", siteUrl).pathname;
 
     const proxied = (size: WpSize) => {
         const url = typeof size?.source_url === "string" ? safeUrl(size.source_url, siteUrl) : undefined;
         const path = url && new URL(url).pathname;
-        return path?.startsWith(UPLOADS_PATH) ? base + path.slice(UPLOADS_PATH.length) : undefined;
+        return path?.startsWith(uploadsPath) ? base + path.slice(uploadsPath.length) : undefined;
     };
 
     for (const post of raw as WpPost[]) {
@@ -104,24 +108,39 @@ async function loadImages(imagesUrl: string, siteUrl: string, signal: AbortSigna
     }
 }
 
-export function useNews(feedUrl: string, imagesUrl: string, siteUrl: string): NewsItem[] | "loading" | "error" {
-    const [state, setState] = useState<NewsItem[] | "loading" | "error">("loading");
+async function loadEdition(edition: NewsEdition, signal: AbortSignal): Promise<News> {
+    const { feedUrl, imagesUrl, siteUrl } = edition;
+    const loadingImages = loadImages(imagesUrl, siteUrl, signal);
+    const res = await get(feedUrl, signal);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const items = parseFeed(await res.text(), siteUrl);
+    if (items.length === 0) throw new Error("Feed has no usable articles");
+    const images = await loadingImages;
+    return { edition, items: items.map(i => ({ ...i, image: images.get(i.url) })) };
+}
+
+/** Shows the first edition that loads, so German news still appears if the English feed is unavailable. */
+export function useNews(editions: NewsEdition[]): News | "loading" | "error" {
+    const [state, setState] = useState<News | "loading" | "error">("loading");
+    // Callers build the list while rendering, so compare it by value.
+    const key = JSON.stringify(editions);
     useEffect(() => {
         const ctrl = new AbortController();
-        const loadingImages = loadImages(imagesUrl, siteUrl, ctrl.signal);
-        get(feedUrl, ctrl.signal)
-            .then(async res => {
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const items = parseFeed(await res.text(), siteUrl);
-                const images = await loadingImages;
-                if (ctrl.signal.aborted) return;
-                setState(items.length > 0 ? items.map(i => ({ ...i, image: images.get(i.url) })) : "error");
-            })
-            .catch(() => {
-                if (!ctrl.signal.aborted) setState("error");
-            });
+        const load = async () => {
+            for (const edition of JSON.parse(key) as NewsEdition[]) {
+                try {
+                    const news = await loadEdition(edition, ctrl.signal);
+                    if (!ctrl.signal.aborted) setState(news);
+                    return;
+                } catch {
+                    if (ctrl.signal.aborted) return;
+                }
+            }
+            setState("error");
+        };
+        void load();
         return () => ctrl.abort();
-    }, [feedUrl, imagesUrl, siteUrl]);
+    }, [key]);
     return state;
 }
 

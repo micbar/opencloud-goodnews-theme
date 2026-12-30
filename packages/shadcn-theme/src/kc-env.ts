@@ -35,6 +35,13 @@ export type KcEnv = {
     LOGIN_NEWS_IMAGES_URL: string;
     /** Site the news is credited to. Only https links to this host are rendered. */
     LOGIN_NEWS_SITE_URL: string;
+    /**
+     * The same three for the English edition, shown to everyone whose language isn't German.
+     * An empty feed URL shows the news above in every language.
+     */
+    LOGIN_NEWS_FEED_URL_EN: string;
+    LOGIN_NEWS_IMAGES_URL_EN: string;
+    LOGIN_NEWS_SITE_URL_EN: string;
     /** JSON file with an operator notice. Empty disables it. */
     LOGIN_NOTICE_URL: string;
     /** Proxied OpenCloud /status.php. Empty disables the status line. */
@@ -63,6 +70,9 @@ export const KC_ENV_DEFAULTS = {
     LOGIN_NEWS_FEED_URL: "/login-extras/news.xml",
     LOGIN_NEWS_IMAGES_URL: "/login-extras/news-images.json",
     LOGIN_NEWS_SITE_URL: "https://goodnews.eu/",
+    LOGIN_NEWS_FEED_URL_EN: "/login-extras/en/news.xml",
+    LOGIN_NEWS_IMAGES_URL_EN: "/login-extras/en/news-images.json",
+    LOGIN_NEWS_SITE_URL_EN: "https://goodnews.eu/en/",
     LOGIN_NOTICE_URL: "/login-extras/notice.json",
     LOGIN_STATUS_URL: "/login-extras/status",
 } as const satisfies KcEnv;

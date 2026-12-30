@@ -4,7 +4,7 @@ import { resolveAssetUrl } from "#/lib/resolveAssetUrl";
 import { useKcEnv } from "#/login/useKcEnv.ts";
 
 import { OpenCloudLayout } from "../../components/layouts/OpenCloudLayout";
-import { useNotice, useServiceStatus } from "./extras";
+import { type NewsEdition, useNotice, useServiceStatus } from "./extras";
 import { NewsPanel } from "./NewsPanel";
 import { useLang, useTexts } from "./texts";
 
@@ -15,6 +15,9 @@ export function SplitLayout({ content }: { content: ReactNode }) {
         LOGIN_NEWS_FEED_URL,
         LOGIN_NEWS_IMAGES_URL,
         LOGIN_NEWS_SITE_URL,
+        LOGIN_NEWS_FEED_URL_EN,
+        LOGIN_NEWS_IMAGES_URL_EN,
+        LOGIN_NEWS_SITE_URL_EN,
         LOGIN_NOTICE_URL,
         LOGIN_STATUS_URL,
     } = useKcEnv();
@@ -22,6 +25,23 @@ export function SplitLayout({ content }: { content: ReactNode }) {
     const texts = useTexts();
     const notice = useNotice(LOGIN_NOTICE_URL, lang);
     const status = useServiceStatus(LOGIN_STATUS_URL);
+
+    const editions: [NewsEdition, ...NewsEdition[]] = [
+        {
+            lang: "de",
+            feedUrl: LOGIN_NEWS_FEED_URL,
+            imagesUrl: LOGIN_NEWS_IMAGES_URL,
+            siteUrl: LOGIN_NEWS_SITE_URL,
+        },
+    ];
+    if (lang !== "de" && LOGIN_NEWS_FEED_URL_EN) {
+        editions.unshift({
+            lang: "en",
+            feedUrl: LOGIN_NEWS_FEED_URL_EN,
+            imagesUrl: LOGIN_NEWS_IMAGES_URL_EN,
+            siteUrl: LOGIN_NEWS_SITE_URL_EN,
+        });
+    }
 
     const logoUrl = resolveAssetUrl(SHADCN_THEME_LOGO_URL);
 
@@ -61,15 +81,7 @@ export function SplitLayout({ content }: { content: ReactNode }) {
                     )}
                 </output>
             }
-            panel={
-                LOGIN_NEWS_FEED_URL ? (
-                    <NewsPanel
-                        feedUrl={LOGIN_NEWS_FEED_URL}
-                        imagesUrl={LOGIN_NEWS_IMAGES_URL}
-                        siteUrl={LOGIN_NEWS_SITE_URL}
-                    />
-                ) : undefined
-            }
+            panel={LOGIN_NEWS_FEED_URL ? <NewsPanel editions={editions} /> : undefined}
         />
     );
 }

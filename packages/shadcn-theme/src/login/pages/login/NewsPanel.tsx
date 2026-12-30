@@ -1,5 +1,5 @@
 import { Emblem } from "../../components/layouts/OpenCloudLayout";
-import { useNews } from "./extras";
+import { type NewsEdition, useNews } from "./extras";
 import { useLang, useTexts } from "./texts";
 
 const DAY = 86_400_000;
@@ -11,9 +11,10 @@ function formatDate(date: Date, lang: string): string {
     return new Intl.DateTimeFormat(lang, { day: "numeric", month: "long" }).format(date);
 }
 
-export function NewsPanel(props: { feedUrl: string; imagesUrl: string; siteUrl: string }) {
-    const { feedUrl, imagesUrl, siteUrl } = props;
-    const news = useNews(feedUrl, imagesUrl, siteUrl);
+/** `editions` in order of preference: the first one that loads is shown. */
+export function NewsPanel({ editions }: { editions: [NewsEdition, ...NewsEdition[]] }) {
+    const news = useNews(editions);
+    const { siteUrl, lang: newsLang } = typeof news === "string" ? editions[0] : news.edition;
     const lang = useLang();
     const texts = useTexts();
     const siteName = new URL(siteUrl).hostname.replace(/^www\./, "");
@@ -40,10 +41,10 @@ export function NewsPanel(props: { feedUrl: string; imagesUrl: string; siteUrl: 
                 </div>
             )}
             {news === "error" && <p className="oc-news-error">{texts.newsUnavailable}</p>}
-            {Array.isArray(news) && (
+            {typeof news !== "string" && (
                 // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the list scrolls, so keyboard users must be able to focus it
                 <ol className="oc-news-list" tabIndex={0} aria-labelledby="oc-news-title">
-                    {news.map((item, i) => (
+                    {news.items.map((item, i) => (
                         <li key={item.url} data-lead={i === 0 || undefined}>
                             <a href={item.url} target="_blank" rel="noopener noreferrer">
                                 {/* Decorative: the headline right next to it is the link text. */}
@@ -60,9 +61,8 @@ export function NewsPanel(props: { feedUrl: string; imagesUrl: string; siteUrl: 
                                 {item.date && (
                                     <time dateTime={item.date.toISOString()}>{formatDate(item.date, lang)}</time>
                                 )}
-                                {/* goodnews.eu publishes in German, whatever language the form is in */}
-                                <h3 lang="de">{item.title}</h3>
-                                {i === 0 && item.teaser && <p lang="de">{item.teaser}</p>}
+                                <h3 lang={newsLang}>{item.title}</h3>
+                                {i === 0 && item.teaser && <p lang={newsLang}>{item.teaser}</p>}
                                 <span className="sr-only"> ({texts.opensInNewTab})</span>
                             </a>
                         </li>

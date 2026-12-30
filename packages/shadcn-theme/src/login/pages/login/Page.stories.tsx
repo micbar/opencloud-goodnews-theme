@@ -13,6 +13,16 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+export const German: Story = {
+    args: {
+        kcContext: {
+            locale: {
+                currentLanguageTag: "de",
+            },
+        },
+    },
+};
+
 export const WithInvalidCredential: Story = {
     args: {
         kcContext: {
