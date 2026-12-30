@@ -28,7 +28,7 @@ export const Template = ({ locale, t, theme }: TemplateProps) => {
         <EmailLayout preview={"Here is a preview"} locale={locale} theme={theme}>
             <Text>{t("email-test.message", { realmName: exp("realmName") })}</Text>
             <Button
-                width={200}
+                width={300}
                 height={40}
                 backgroundColor={theme.primaryColor}
                 textColor={theme.foregroundColor}

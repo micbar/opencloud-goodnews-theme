@@ -11,6 +11,7 @@ import { useKcEnv } from "#/login/useKcEnv.ts";
 import { useApplyThemePreset } from "../../theme/useApplyThemePreset";
 import { CenteredCardLayout } from "../layouts/CenteredCardLayout";
 import { ImageAsideLayout } from "../layouts/ImageAsideLayout";
+import { OpenCloudLayout } from "../layouts/OpenCloudLayout";
 import { TwoColumnLayout } from "../layouts/TwoColumnLayout";
 import { TemplateContent } from "./TemplateContent";
 import { useInitializeTemplate } from "./useInitializeTemplate";
@@ -25,6 +26,8 @@ export type TemplateProps = {
     documentTitle?: string;
     bodyClassName?: string;
     children: ReactNode;
+    /** Lets a single page bring its own layout; all other pages use SHADCN_THEME_LAYOUT. */
+    renderLayout?: (content: ReactNode) => ReactNode;
 };
 
 export function Template(props: TemplateProps) {
@@ -71,7 +74,33 @@ export function Template(props: TemplateProps) {
     useInitializeTemplate();
     useApplyThemePreset();
 
+    if (props.renderLayout) {
+        return props.renderLayout(
+            <TemplateContent
+                {...props}
+                logoUrl={undefined}
+                logoDarkUrl={undefined}
+                brandingVisibilityClassName="hidden"
+            />,
+        );
+    }
+
     switch (SHADCN_THEME_LAYOUT) {
+        case "opencloud":
+            return (
+                <OpenCloudLayout
+                    logoUrl={logoUrl}
+                    logoDarkUrl={logoDarkUrl}
+                    content={
+                        <TemplateContent
+                            {...props}
+                            logoUrl={undefined}
+                            logoDarkUrl={undefined}
+                            brandingVisibilityClassName="hidden"
+                        />
+                    }
+                />
+            );
         case "centered-card":
             return (
                 <CenteredCardLayout

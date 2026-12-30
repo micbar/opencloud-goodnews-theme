@@ -1,0 +1,128 @@
+import { useEffect, useState } from "react";
+
+export type NewsItem = { title: string; url: string; teaser: string; date: Date | undefined };
+export type Notice = { level: "info" | "warning" | "error"; text: string; link?: string };
+export type ServiceStatus = "up" | "maintenance" | "down";
+
+const TIMEOUT_MS = 8000;
+const MAX_ITEMS = 10;
+
+async function get(url: string, signal: AbortSignal) {
+    return fetch(url, {
+        signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),
+        credentials: "omit",
+    });
+}
+
+/** Feed text is only ever used as plain text. DOMParser documents are inert: no scripts, no image loads. */
+function htmlToText(html: string): string {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const text = (doc.querySelector("p") ?? doc.body).textContent ?? "";
+    return text.replace(/\s+/g, " ").trim();
+}
+
+/** Only https links to the credited site, so a tampered feed can't send people elsewhere from a login page. */
+function safeUrl(raw: string, siteUrl: string): string | undefined {
+    try {
+        const url = new URL(raw.trim());
+        const host = new URL(siteUrl).hostname.replace(/^www\./, "");
+        const ok = url.protocol === "https:" && (url.hostname === host || url.hostname.endsWith(`.${host}`));
+        return ok ? url.href : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
+export function parseFeed(xml: string, siteUrl: string): NewsItem[] {
+    const doc = new DOMParser().parseFromString(xml, "application/xml");
+    if (doc.querySelector("parsererror")) throw new Error("Feed is not valid XML");
+
+    return [...doc.querySelectorAll("channel > item")]
+        .flatMap(item => {
+            const read = (tag: string) => item.querySelector(`:scope > ${tag}`)?.textContent ?? "";
+            const title = htmlToText(read("title"));
+            const url = safeUrl(read("link"), siteUrl);
+            if (!title || !url) return [];
+            const date = new Date(read("pubDate"));
+            return [
+                {
+                    title,
+                    url,
+                    teaser: htmlToText(read("description")),
+                    date: Number.isNaN(date.getTime()) ? undefined : date,
+                },
+            ];
+        })
+        .slice(0, MAX_ITEMS);
+}
+
+export function useNews(feedUrl: string, siteUrl: string): NewsItem[] | "loading" | "error" {
+    const [state, setState] = useState<NewsItem[] | "loading" | "error">("loading");
+    useEffect(() => {
+        const ctrl = new AbortController();
+        get(feedUrl, ctrl.signal)
+            .then(async res => {
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const items = parseFeed(await res.text(), siteUrl);
+                setState(items.length > 0 ? items : "error");
+            })
+            .catch(() => {
+                if (!ctrl.signal.aborted) setState("error");
+            });
+        return () => ctrl.abort();
+    }, [feedUrl, siteUrl]);
+    return state;
+}
+
+export function parseNotice(raw: unknown, lang: "de" | "en", now = Date.now()): Notice | undefined {
+    if (typeof raw !== "object" || raw === null) return undefined;
+    const n = raw as Record<string, unknown>;
+    const texts = n.text as string | Record<string, string> | undefined;
+    const text = typeof texts === "string" ? texts : (texts?.[lang] ?? texts?.de ?? texts?.en);
+    if (typeof text !== "string" || !text.trim()) return undefined;
+    if (typeof n.from === "string" && now < Date.parse(n.from)) return undefined;
+    if (typeof n.until === "string" && now > Date.parse(n.until)) return undefined;
+    return {
+        level: n.level === "warning" || n.level === "error" ? n.level : "info",
+        text: text.trim(),
+        link: typeof n.link === "string" && n.link.startsWith("https://") ? n.link : undefined,
+    };
+}
+
+export function useNotice(url: string, lang: "de" | "en"): Notice | undefined {
+    const [raw, setRaw] = useState<unknown>();
+    useEffect(() => {
+        if (!url) return;
+        const ctrl = new AbortController();
+        get(url, ctrl.signal)
+            .then(async res => {
+                if (res.ok) setRaw(await res.json());
+            })
+            .catch(() => undefined);
+        return () => ctrl.abort();
+    }, [url]);
+    return parseNotice(raw, lang);
+}
+
+/**
+ * The proxy answers 502/504 when OpenCloud itself is unreachable. Anything else that goes
+ * wrong (proxy not deployed, network) tells us nothing about OpenCloud, so we show nothing.
+ */
+export function useServiceStatus(url: string): ServiceStatus | undefined {
+    const [status, setStatus] = useState<ServiceStatus>();
+    useEffect(() => {
+        if (!url) return;
+        const ctrl = new AbortController();
+        get(url, ctrl.signal)
+            .then(async res => {
+                if (res.status >= 502 && res.status <= 504) return setStatus("down");
+                if (!res.ok) return;
+                const body = (await res.json()) as { installed?: unknown; maintenance?: unknown };
+                if (body.installed === undefined) return;
+                setStatus(String(body.maintenance) === "true" ? "maintenance" : "up");
+            })
+            .catch(() => undefined);
+        return () => ctrl.abort();
+    }, [url]);
+    return status;
+}

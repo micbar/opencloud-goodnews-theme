@@ -20,10 +20,10 @@ export default defineConfig({
                 // OID4VCI is a preview feature; needed for the account console's Verifiable Credentials page.
                 keycloakExtraArgs: ["--features=oid4vc-vci"],
             },
-            themeName: "shadcn-theme",
+            themeName: "opencloud-goodnews",
             keycloakVersionTargets: {
                 "22-to-25": false,
-                "all-other-versions": "shadcn-theme.jar",
+                "all-other-versions": "opencloud-goodnews.jar",
             },
             kcContextExclusionsFtl: `<@addToXKeycloakifyMessagesIfMessageKey str="welcomeMessage" />`,
             environmentVariables: kcEnvironmentVariables,

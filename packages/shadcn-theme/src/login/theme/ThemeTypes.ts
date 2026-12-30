@@ -47,6 +47,7 @@ export type ModeTokens<T> = {
  * Keep this list in sync with the public theming documentation.
  */
 export const primaryPresetOptions = [
+    "opencloud",
     "neutral",
     "amber",
     "blue",
@@ -70,7 +71,7 @@ export const primaryPresetOptions = [
 /**
  * Supported neutral base palettes exposed through env vars and Storybook.
  */
-export const basePaletteOptions = ["neutral", "stone", "zinc", "mauve", "olive", "mist", "taupe"] as const;
+export const basePaletteOptions = ["opencloud", "neutral", "stone", "zinc", "mauve", "olive", "mist", "taupe"] as const;
 
 /**
  * Supported radius presets exposed through env vars and Storybook.
@@ -92,7 +93,7 @@ export const fontFamilyOptions = [
     "jetbrains-mono",
 ] as const;
 
-export const layoutOptions = ["two-column", "centered-card", "image-aside"] as const;
+export const layoutOptions = ["opencloud", "two-column", "centered-card", "image-aside"] as const;
 
 /**
  * Which side of the two-column layout the branded side panel sits on.

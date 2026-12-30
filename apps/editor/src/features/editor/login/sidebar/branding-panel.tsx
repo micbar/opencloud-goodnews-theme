@@ -149,6 +149,10 @@ function FontFamilyField() {
 }
 
 const layoutMeta: Record<Layout, { description: string; Icon: LucideIcon }> = {
+    opencloud: {
+        description: "OpenCloud panel beside the form, with news on the login page.",
+        Icon: PanelRight,
+    },
     "two-column": {
         description: "Sign-in form paired with a branded side panel.",
         Icon: Columns2,

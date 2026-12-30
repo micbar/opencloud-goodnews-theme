@@ -16,6 +16,46 @@ import type {
  * - borders, inputs, and focus ring
  */
 export const basePalettes: Record<BasePalette, ModeTokens<BaseSurfaceTokens>> = {
+    opencloud: {
+        light: {
+            background: "#ffffff",
+            foreground: "#14292f",
+            card: "#ffffff",
+            cardForeground: "#14292f",
+            popover: "#ffffff",
+            popoverForeground: "#14292f",
+            secondary: "#eaf0f1",
+            secondaryForeground: "#20434f",
+            muted: "#f1f5f6",
+            mutedForeground: "#52686f",
+            accent: "#f1e2fb",
+            accentForeground: "#20434f",
+            border: "#cbd6d9",
+            input: "#a9babf",
+            ring: "#8a5bb0",
+            sidePanel: "#20434f",
+            sidePanelForeground: "#f2f7f8",
+        },
+        dark: {
+            background: "#10242b",
+            foreground: "#eef4f5",
+            card: "#18323b",
+            cardForeground: "#eef4f5",
+            popover: "#18323b",
+            popoverForeground: "#eef4f5",
+            secondary: "#274e5b",
+            secondaryForeground: "#eef4f5",
+            muted: "#1c3943",
+            mutedForeground: "#a9bfc6",
+            accent: "#2b5160",
+            accentForeground: "#eef4f5",
+            border: "#36535d",
+            input: "#54727d",
+            ring: "#e2baff",
+            sidePanel: "#20434f",
+            sidePanelForeground: "#f2f7f8",
+        },
+    },
     neutral: {
         light: {
             background: "oklch(1 0 0)",
@@ -306,6 +346,16 @@ export const basePalettes: Record<BasePalette, ModeTokens<BaseSurfaceTokens>> = 
  * handled by the selected base palette.
  */
 export const primaryPresets: Record<PrimaryPreset, ModeTokens<PrimaryTokens>> = {
+    opencloud: {
+        light: {
+            primary: "#20434f",
+            primaryForeground: "#ffffff",
+        },
+        dark: {
+            primary: "#e2baff",
+            primaryForeground: "#14292f",
+        },
+    },
     neutral: {
         light: {
             primary: "oklch(0.205 0 0)",

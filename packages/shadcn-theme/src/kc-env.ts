@@ -26,27 +26,39 @@ export type KcEnv = {
     SHADCN_EMAIL_PRIMARY_COLOR: string;
     SHADCN_EMAIL_FOREGROUND_COLOR: string;
     SHADCN_EMAIL_LOGO_URL: string;
+    /** Same-origin URL of the RSS feed shown next to the login form. Empty hides the news. */
+    LOGIN_NEWS_FEED_URL: string;
+    /** Site the news is credited to. Only https links to this host are rendered. */
+    LOGIN_NEWS_SITE_URL: string;
+    /** JSON file with an operator notice. Empty disables it. */
+    LOGIN_NOTICE_URL: string;
+    /** Proxied OpenCloud /status.php. Empty disables the status line. */
+    LOGIN_STATUS_URL: string;
 };
 
 export const KC_ENV_DEFAULTS = {
-    SHADCN_THEME_LOGO_URL: "",
-    SHADCN_THEME_LOGO_DARK_URL: "",
-    SHADCN_THEME_LAYOUT: "two-column",
+    SHADCN_THEME_LOGO_URL: "%BASE_URL%/opencloud-teal.svg",
+    SHADCN_THEME_LOGO_DARK_URL: "%BASE_URL%/opencloud-lilac.svg",
+    SHADCN_THEME_LAYOUT: "opencloud",
     SHADCN_THEME_ASIDE_IMAGE_URL: "",
     SHADCN_THEME_CARD_IMAGE_URL: "",
     SHADCN_THEME_SIDE_PANEL_IMAGE_URL: "",
     SHADCN_THEME_SIDE_PANEL_IMAGE_DARK_URL: "",
-    SHADCN_THEME_PRIMARY: "neutral",
-    SHADCN_THEME_BASE: "neutral",
-    SHADCN_THEME_RADIUS: "default",
-    SHADCN_THEME_FONT: "geist",
-    SHADCN_THEME_SHOW_PLACEHOLDER: false,
-    SHADCN_THEME_SHOW_REALM_NAME: true,
+    SHADCN_THEME_PRIMARY: "opencloud",
+    SHADCN_THEME_BASE: "opencloud",
+    SHADCN_THEME_RADIUS: "medium",
+    SHADCN_THEME_FONT: "inter",
+    SHADCN_THEME_SHOW_PLACEHOLDER: true,
+    SHADCN_THEME_SHOW_REALM_NAME: false,
     SHADCN_THEME_SIDE_PANEL_POSITION: "right",
     SHADCN_THEME_WELCOME_MESSAGE: "",
-    SHADCN_EMAIL_PRIMARY_COLOR: "#171717",
-    SHADCN_EMAIL_FOREGROUND_COLOR: "#fafafa",
-    SHADCN_EMAIL_LOGO_URL: "",
+    SHADCN_EMAIL_PRIMARY_COLOR: "#20434f",
+    SHADCN_EMAIL_FOREGROUND_COLOR: "#ffffff",
+    SHADCN_EMAIL_LOGO_URL: "opencloud-logo.png",
+    LOGIN_NEWS_FEED_URL: "/login-extras/news.xml",
+    LOGIN_NEWS_SITE_URL: "https://goodnews.eu/",
+    LOGIN_NOTICE_URL: "/login-extras/notice.json",
+    LOGIN_STATUS_URL: "/login-extras/status",
 } as const satisfies KcEnv;
 
 export type KcEnvName = keyof KcEnv;

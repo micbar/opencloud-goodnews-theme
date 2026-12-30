@@ -34,7 +34,7 @@ export const Template = ({ locale, t, theme }: TemplateProps) => {
             <Text>{t("executeActions.clickLink")}</Text>
 
             <Button
-                width={200}
+                width={300}
                 height={40}
                 backgroundColor={theme.primaryColor}
                 textColor={theme.foregroundColor}

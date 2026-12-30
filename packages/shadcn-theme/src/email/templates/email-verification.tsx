@@ -29,7 +29,7 @@ export const Template = ({ locale, t, theme }: TemplateProps) => {
             <Text>{t("email-verification.message", { firstName: exp("user.firstName") })}</Text>
 
             <Button
-                width={200}
+                width={300}
                 align={isRTL ? "right" : "left"}
                 height={40}
                 backgroundColor={theme.primaryColor}

@@ -36,7 +36,7 @@ export const Template = ({ locale, t, theme }: TemplateProps) => {
             <Text>{t("email-update-confirmation.clickLinkBelow")}</Text>
 
             <Button
-                width={200}
+                width={300}
                 height={40}
                 backgroundColor={theme.primaryColor}
                 textColor={theme.foregroundColor}

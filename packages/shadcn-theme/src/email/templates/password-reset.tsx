@@ -29,7 +29,7 @@ export const Template = ({ locale, t, theme }: TemplateProps) => {
             <Text>{t("password-reset.message", { realmName: exp("realmName") })}</Text>
             <Text>
                 <Button
-                    width={200}
+                    width={300}
                     align={isRTL ? "right" : "left"}
                     height={40}
                     backgroundColor={theme.primaryColor}

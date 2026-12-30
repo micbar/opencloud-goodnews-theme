@@ -1,0 +1,273 @@
+/* The OpenCloud split layout. Colours come from the "opencloud" palette in theme/Presets.ts. */
+.oc-split {
+    --oc-teal: #20434f;
+    --oc-lilac: #e2baff;
+    --oc-up: #1d7a55;
+    --oc-warn: #9a5b00;
+    --oc-down: #b3261e;
+
+    display: grid;
+    min-height: 100svh;
+    background: var(--color-background);
+    color: var(--color-foreground);
+}
+.dark .oc-split {
+    --oc-up: #6fd3a8;
+    --oc-warn: #f3bd6a;
+    --oc-down: #ff9f97;
+}
+
+.oc-login {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    padding: 5rem 1.5rem 1.5rem;
+}
+.oc-login-main {
+    width: 100%;
+    max-width: 25rem;
+    margin: auto;
+}
+.oc-logo {
+    height: 2.25rem;
+    width: auto;
+    margin-bottom: 2.5rem;
+}
+.oc-login [data-slot="card"] {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: none;
+    overflow: visible;
+    --tw-ring-shadow: 0 0 #0000;
+}
+.oc-login [data-slot="card-header"],
+.oc-login [data-slot="card-content"] {
+    padding-inline: 0;
+}
+.oc-welcome {
+    display: block;
+    font-size: 2rem;
+    line-height: 1.15;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+}
+.oc-welcome-sub {
+    letter-spacing: 0;
+    display: block;
+    margin-top: 0.625rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    font-weight: 400;
+    color: var(--color-muted-foreground);
+}
+.oc-login input:not([type="checkbox"]),
+.oc-login [data-slot="input-group"],
+.oc-login #kc-login {
+    height: 2.75rem;
+}
+
+.oc-login h1 {
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+}
+.oc-panel {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: none;
+    background: var(--oc-teal);
+}
+
+.oc-notice {
+    display: block;
+    --tone: var(--color-ring);
+    margin-bottom: 1.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    background: color-mix(in oklab, var(--tone) 12%, transparent);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+.oc-notice[data-level="warning"] {
+    --tone: var(--oc-warn);
+}
+.oc-notice[data-level="error"] {
+    --tone: var(--oc-down);
+}
+.oc-notice a {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.oc-status {
+    display: block;
+    min-height: 1.25rem;
+    max-width: 25rem;
+    width: 100%;
+    margin: 2rem auto 0;
+    font-size: 0.8125rem;
+    color: var(--color-muted-foreground);
+}
+.oc-status span::before {
+    content: "";
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-inline-end: 0.5rem;
+    border-radius: 50%;
+    background: var(--oc-up);
+}
+.oc-status [data-status="maintenance"]::before {
+    background: var(--oc-warn);
+}
+.oc-status [data-status="down"] {
+    color: var(--oc-down);
+    font-weight: 600;
+}
+.oc-status [data-status="down"]::before {
+    background: var(--oc-down);
+}
+
+.oc-news {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 3rem 1.5rem;
+    background: var(--oc-teal);
+    color: #f2f7f8;
+}
+.oc-emblem {
+    position: absolute;
+    z-index: -1;
+    right: -9rem;
+    bottom: -8rem;
+    width: 30rem;
+    fill: #274e5b;
+}
+.oc-news header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    margin-bottom: 2rem;
+}
+.oc-news h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--oc-lilac);
+}
+.oc-news header p {
+    font-size: 0.875rem;
+    color: #b9cdd3;
+}
+.oc-news header a {
+    color: #f2f7f8;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.oc-news a:focus-visible,
+.oc-news-list:focus-visible {
+    outline: 2px solid var(--oc-lilac);
+    outline-offset: 4px;
+    border-radius: 2px;
+}
+.oc-news-list li + li {
+    border-top: 1px solid #ffffff24;
+}
+.oc-news-list li > a {
+    display: block;
+    padding-block: 1.125rem;
+}
+.oc-news-list time {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.8125rem;
+    color: #b9cdd3;
+}
+.oc-news-list h3 {
+    font-size: 1.0625rem;
+    line-height: 1.4;
+    font-weight: 500;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+    hyphens: auto;
+}
+.oc-news-list a:hover h3 {
+    color: var(--oc-lilac);
+}
+.oc-news-list [data-lead] > a {
+    padding-top: 0;
+    padding-bottom: 2rem;
+}
+.oc-news-list [data-lead] h3 {
+    font-size: clamp(1.625rem, 2.6vw, 2.5rem);
+    line-height: 1.15;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+}
+.oc-news-list [data-lead] p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    max-width: 38rem;
+    margin-top: 0.875rem;
+    line-height: 1.55;
+    color: #d5e2e5;
+}
+.oc-news-error {
+    max-width: 28rem;
+    font-size: 1.25rem;
+    line-height: 1.45;
+}
+.oc-news-loading i {
+    display: block;
+    height: 1.25rem;
+    margin-bottom: 1.25rem;
+    border-radius: 0.25rem;
+    background: #ffffff1a;
+}
+.oc-news-loading i:first-child {
+    height: 5rem;
+}
+
+@media (max-width: 1023px) {
+    .oc-news-list li:nth-child(n + 6) {
+        display: none;
+    }
+}
+@media (min-width: 1024px) {
+    .oc-panel {
+        display: block;
+        position: sticky;
+        top: 0;
+        height: 100svh;
+    }
+    .oc-split[data-panel="on"] {
+        grid-template-columns: minmax(26rem, 5fr) 7fr;
+    }
+    .oc-news {
+        position: sticky;
+        top: 0;
+        height: 100svh;
+        padding: 3.5rem clamp(2.5rem, 5vw, 5.5rem) 0;
+    }
+    .oc-news-list {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding-bottom: 3rem;
+        scrollbar-width: thin;
+        scrollbar-color: #ffffff40 transparent;
+        mask-image: linear-gradient(to bottom, #000 calc(100% - 4rem), transparent);
+    }
+}

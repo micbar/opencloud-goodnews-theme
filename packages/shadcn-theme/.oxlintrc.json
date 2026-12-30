@@ -107,6 +107,7 @@
                     "instruction",
                     "link-style",
                     "oauth",
+                    "oc-*",
                     "session-title",
                     "signed-in-device-grid",
                     "signed-in-device-list",
