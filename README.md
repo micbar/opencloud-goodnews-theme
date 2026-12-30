@@ -5,6 +5,12 @@ A Keycloak theme for [OpenCloud](https://opencloud.eu). The login page shows new
 OpenCloud is reachable. All other sign-in pages, the account console and the emails use the same OpenCloud
 look, without the news.
 
+![Login page with the sign-in form on the left and news from goodnews.eu on the right](./docs/screenshots/login-light.png)
+
+| Dark mode                                                     | Other sign-in pages                                                                                        |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| ![Login page in dark mode](./docs/screenshots/login-dark.png) | ![Password reset page with a plain OpenCloud panel instead of news](./docs/screenshots/reset-password.png) |
+
 This is a fork of [keycloakify-editor](https://github.com/Oussemasahbeni/keycloakify-editor)
 by Oussema Sahbeni. For the repository layout, development commands and Storybook, see the
 [upstream README](https://github.com/Oussemasahbeni/keycloakify-editor/blob/main/README.md).
