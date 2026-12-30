@@ -28,6 +28,11 @@ export type KcEnv = {
     SHADCN_EMAIL_LOGO_URL: string;
     /** Same-origin URL of the RSS feed shown next to the login form. Empty hides the news. */
     LOGIN_NEWS_FEED_URL: string;
+    /**
+     * Same-origin JSON listing each article's picture (WordPress posts with embedded media). The pictures
+     * themselves load from "news-images/" next to it. Empty shows the news without pictures.
+     */
+    LOGIN_NEWS_IMAGES_URL: string;
     /** Site the news is credited to. Only https links to this host are rendered. */
     LOGIN_NEWS_SITE_URL: string;
     /** JSON file with an operator notice. Empty disables it. */
@@ -56,6 +61,7 @@ export const KC_ENV_DEFAULTS = {
     SHADCN_EMAIL_FOREGROUND_COLOR: "#ffffff",
     SHADCN_EMAIL_LOGO_URL: "opencloud-logo.png",
     LOGIN_NEWS_FEED_URL: "/login-extras/news.xml",
+    LOGIN_NEWS_IMAGES_URL: "/login-extras/news-images.json",
     LOGIN_NEWS_SITE_URL: "https://goodnews.eu/",
     LOGIN_NOTICE_URL: "/login-extras/notice.json",
     LOGIN_STATUS_URL: "/login-extras/status",

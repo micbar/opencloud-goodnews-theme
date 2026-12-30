@@ -1,15 +1,25 @@
 import { useEffect, useState } from "react";
 
-export type NewsItem = { title: string; url: string; teaser: string; date: Date | undefined };
+export type NewsImage = { large: string; small: string };
+export type NewsItem = {
+    title: string;
+    url: string;
+    teaser: string;
+    date: Date | undefined;
+    image?: NewsImage;
+};
 export type Notice = { level: "info" | "warning" | "error"; text: string; link?: string };
 export type ServiceStatus = "up" | "maintenance" | "down";
 
 const TIMEOUT_MS = 8000;
+/** Pictures are optional, so they may only hold up the headlines briefly. */
+const IMAGES_TIMEOUT_MS = 2500;
 const MAX_ITEMS = 10;
+const UPLOADS_PATH = "/wp-content/uploads/";
 
-async function get(url: string, signal: AbortSignal) {
+async function get(url: string, signal: AbortSignal, timeoutMs = TIMEOUT_MS) {
     return fetch(url, {
-        signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),
+        signal: AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]),
         credentials: "omit",
     });
 }
@@ -56,21 +66,62 @@ export function parseFeed(xml: string, siteUrl: string): NewsItem[] {
         .slice(0, MAX_ITEMS);
 }
 
-export function useNews(feedUrl: string, siteUrl: string): NewsItem[] | "loading" | "error" {
+type WpSize = { source_url?: unknown } | undefined;
+type WpPost = {
+    link?: unknown;
+    _embedded?: { "wp:featuredmedia"?: { media_details?: { sizes?: Record<string, WpSize> } }[] };
+};
+
+/** Article link → pictures, rewritten to load through the proxy so visitors never contact the news site. */
+export function parseImages(raw: unknown, siteUrl: string, imagesUrl: string): Map<string, NewsImage> {
+    const images = new Map<string, NewsImage>();
+    if (!Array.isArray(raw)) return images;
+    const base = new URL("news-images/", new URL(imagesUrl, window.location.href)).href;
+
+    const proxied = (size: WpSize) => {
+        const url = typeof size?.source_url === "string" ? safeUrl(size.source_url, siteUrl) : undefined;
+        const path = url && new URL(url).pathname;
+        return path?.startsWith(UPLOADS_PATH) ? base + path.slice(UPLOADS_PATH.length) : undefined;
+    };
+
+    for (const post of raw as WpPost[]) {
+        const link = typeof post?.link === "string" ? safeUrl(post.link, siteUrl) : undefined;
+        const sizes = post?._embedded?.["wp:featuredmedia"]?.[0]?.media_details?.sizes;
+        const small = proxied(sizes?.thumbnail);
+        const large = proxied(sizes?.medium_large) ?? small;
+        if (link && small && large) images.set(link, { small, large });
+    }
+    return images;
+}
+
+async function loadImages(imagesUrl: string, siteUrl: string, signal: AbortSignal): Promise<Map<string, NewsImage>> {
+    if (!imagesUrl) return new Map();
+    try {
+        const res = await get(imagesUrl, signal, IMAGES_TIMEOUT_MS);
+        return res.ok ? parseImages(await res.json(), siteUrl, imagesUrl) : new Map();
+    } catch {
+        return new Map();
+    }
+}
+
+export function useNews(feedUrl: string, imagesUrl: string, siteUrl: string): NewsItem[] | "loading" | "error" {
     const [state, setState] = useState<NewsItem[] | "loading" | "error">("loading");
     useEffect(() => {
         const ctrl = new AbortController();
+        const loadingImages = loadImages(imagesUrl, siteUrl, ctrl.signal);
         get(feedUrl, ctrl.signal)
             .then(async res => {
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const items = parseFeed(await res.text(), siteUrl);
-                setState(items.length > 0 ? items : "error");
+                const images = await loadingImages;
+                if (ctrl.signal.aborted) return;
+                setState(items.length > 0 ? items.map(i => ({ ...i, image: images.get(i.url) })) : "error");
             })
             .catch(() => {
                 if (!ctrl.signal.aborted) setState("error");
             });
         return () => ctrl.abort();
-    }, [feedUrl, siteUrl]);
+    }, [feedUrl, imagesUrl, siteUrl]);
     return state;
 }
 

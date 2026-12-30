@@ -11,8 +11,9 @@ function formatDate(date: Date, lang: string): string {
     return new Intl.DateTimeFormat(lang, { day: "numeric", month: "long" }).format(date);
 }
 
-export function NewsPanel({ feedUrl, siteUrl }: { feedUrl: string; siteUrl: string }) {
-    const news = useNews(feedUrl, siteUrl);
+export function NewsPanel(props: { feedUrl: string; imagesUrl: string; siteUrl: string }) {
+    const { feedUrl, imagesUrl, siteUrl } = props;
+    const news = useNews(feedUrl, imagesUrl, siteUrl);
     const lang = useLang();
     const texts = useTexts();
     const siteName = new URL(siteUrl).hostname.replace(/^www\./, "");
@@ -45,6 +46,17 @@ export function NewsPanel({ feedUrl, siteUrl }: { feedUrl: string; siteUrl: stri
                     {news.map((item, i) => (
                         <li key={item.url} data-lead={i === 0 || undefined}>
                             <a href={item.url} target="_blank" rel="noopener noreferrer">
+                                {/* Decorative: the headline right next to it is the link text. */}
+                                {item.image && (
+                                    <img
+                                        src={i === 0 ? item.image.large : item.image.small}
+                                        alt=""
+                                        loading={i === 0 ? "eager" : "lazy"}
+                                        onError={e => {
+                                            e.currentTarget.hidden = true;
+                                        }}
+                                    />
+                                )}
                                 {item.date && (
                                     <time dateTime={item.date.toISOString()}>{formatDate(item.date, lang)}</time>
                                 )}

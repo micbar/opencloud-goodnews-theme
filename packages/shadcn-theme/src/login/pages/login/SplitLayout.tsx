@@ -13,6 +13,7 @@ export function SplitLayout({ content }: { content: ReactNode }) {
         SHADCN_THEME_LOGO_URL,
         SHADCN_THEME_LOGO_DARK_URL,
         LOGIN_NEWS_FEED_URL,
+        LOGIN_NEWS_IMAGES_URL,
         LOGIN_NEWS_SITE_URL,
         LOGIN_NOTICE_URL,
         LOGIN_STATUS_URL,
@@ -62,7 +63,11 @@ export function SplitLayout({ content }: { content: ReactNode }) {
             }
             panel={
                 LOGIN_NEWS_FEED_URL ? (
-                    <NewsPanel feedUrl={LOGIN_NEWS_FEED_URL} siteUrl={LOGIN_NEWS_SITE_URL} />
+                    <NewsPanel
+                        feedUrl={LOGIN_NEWS_FEED_URL}
+                        imagesUrl={LOGIN_NEWS_IMAGES_URL}
+                        siteUrl={LOGIN_NEWS_SITE_URL}
+                    />
                 ) : undefined
             }
         />

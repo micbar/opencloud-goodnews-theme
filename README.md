@@ -46,6 +46,12 @@ Check the feed: `curl -I https://<keycloak-domain>/login-extras/news.xml` should
 contact goodnews.eu until someone opens an article. The proxy caches the feed for 15 minutes and browsers for
 10, so new articles take a while to appear.
 
+The feed has no pictures, so the proxy also asks goodnews.eu's public WordPress API which picture belongs to each
+article, and serves the pictures itself. If that fails, the news appears without pictures.
+
+When updating from 250005.1.0, also replace `config/login-extras/nginx.conf` and run
+`docker compose restart login-extras`. With the old file the news still works, but without pictures.
+
 ## Post a notice
 
 Edit `config/login-extras/notice.json` in your `opencloud-compose` directory. It applies on the next page load.
@@ -70,16 +76,18 @@ An empty text hides it.
 
 Set these as environment variables on the `keycloak` service.
 
-| Variable                       | Default                     | Effect                                                                   |
-| ------------------------------ | --------------------------- | ------------------------------------------------------------------------ |
-| `SHADCN_THEME_WELCOME_MESSAGE` | empty                       | Replaces the line under "Willkommen zurück" (one text for all languages) |
-| `LOGIN_NEWS_FEED_URL`          | `/login-extras/news.xml`    | Address the browser loads the feed from                                  |
-| `LOGIN_NEWS_SITE_URL`          | `https://goodnews.eu/`      | Credited site. Only https links to this host are shown                   |
-| `LOGIN_NOTICE_URL`             | `/login-extras/notice.json` | Address of the notice                                                    |
-| `LOGIN_STATUS_URL`             | `/login-extras/status`      | Address of the OpenCloud check                                           |
+| Variable                       | Default                          | Effect                                                                     |
+| ------------------------------ | -------------------------------- | -------------------------------------------------------------------------- |
+| `SHADCN_THEME_WELCOME_MESSAGE` | empty                            | Replaces the line under "Willkommen zurück" (one text for all languages)   |
+| `LOGIN_NEWS_FEED_URL`          | `/login-extras/news.xml`         | Address the browser loads the feed from                                    |
+| `LOGIN_NEWS_IMAGES_URL`        | `/login-extras/news-images.json` | List of article pictures. The pictures load from `news-images/` next to it |
+| `LOGIN_NEWS_SITE_URL`          | `https://goodnews.eu/`           | Credited site. Only https links to this host are shown                     |
+| `LOGIN_NOTICE_URL`             | `/login-extras/notice.json`      | Address of the notice                                                      |
+| `LOGIN_STATUS_URL`             | `/login-extras/status`           | Address of the OpenCloud check                                             |
 
 To use another news source, change the feed address in `config/login-extras/nginx.conf` and set
-`LOGIN_NEWS_SITE_URL` to match. Pointing `LOGIN_NEWS_FEED_URL` straight at another site would expose visitors'
+`LOGIN_NEWS_SITE_URL` to match. Pictures only work if that site also runs WordPress: change its address in the two
+`news-images` blocks as well. Pointing `LOGIN_NEWS_FEED_URL` straight at another site would expose visitors'
 IP addresses to it.
 
 `SHADCN_THEME_PRIMARY` and `SHADCN_THEME_BASE` set the colors, and `SHADCN_THEME_LAYOUT` the layout (all
