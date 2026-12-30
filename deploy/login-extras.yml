@@ -1,0 +1,27 @@
+---
+# Login page with good news: theme for Keycloak plus a small proxy for the feed.
+# Append ":login-extras.yml" to COMPOSE_FILE in .env.
+services:
+  keycloak:
+    volumes:
+      - "./providers/opencloud-goodnews.jar:/opt/keycloak/providers/opencloud-goodnews.jar:ro"
+
+  login-extras:
+    image: nginx:stable-alpine
+    networks:
+      opencloud-net:
+    volumes:
+      - "./config/login-extras/nginx.conf:/etc/nginx/conf.d/default.conf:ro"
+      # A directory, not the file: editors replace files, and a single-file mount would keep the old one.
+      - "./config/login-extras:/srv/extras:ro"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.login-extras.entrypoints=https"
+      - "traefik.http.routers.login-extras.rule=Host(`${KEYCLOAK_DOMAIN:-keycloak.opencloud.test}`) && PathPrefix(`/login-extras/`)"
+      - "traefik.http.routers.login-extras.${TRAEFIK_SERVICES_TLS_CONFIG}"
+      - "traefik.http.routers.login-extras.service=login-extras"
+      - "traefik.http.routers.login-extras.middlewares=hsts-header"
+      - "traefik.http.services.login-extras.loadbalancer.server.port=8080"
+    logging:
+      driver: ${LOG_DRIVER:-local}
+    restart: always
