@@ -11,6 +11,8 @@ look, without the news.
 | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | ![Login page in dark mode](./docs/screenshots/login-dark.png) | ![Password reset page with a plain OpenCloud panel instead of news](./docs/screenshots/reset-password.png) |
 
+The article pictures in these screenshots are placeholders. The login page shows the real ones.
+
 This is a fork of [keycloakify-editor](https://github.com/Oussemasahbeni/keycloakify-editor)
 by Oussema Sahbeni. For the repository layout, development commands and Storybook, see the
 [upstream README](https://github.com/Oussemasahbeni/keycloakify-editor/blob/main/README.md).
